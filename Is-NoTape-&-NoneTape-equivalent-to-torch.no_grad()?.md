@@ -2,6 +2,10 @@
 
 These two structs are concrete implementations of the `Tape` trait. `NoneTape` just ignores all backward ops & gradients during the forward pass, while `OwnedTape` stores backward ops inside a Gradient Tape. By default when you create a tensor it has a `NoneTape` in it.
 
+**They indicate whether the tensor CURRENTLY has a tape**.
+
+## Tracking gradients
+
 To actually insert a tape to start tracking gradients/backward ops you have to call `.trace()` or `.traced()`. These copy the tensor and insert an `OwnedTape` in:
 
 ```rust
