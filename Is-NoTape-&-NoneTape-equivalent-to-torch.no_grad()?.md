@@ -1,9 +1,30 @@
 ## NoneTape (& OwnedTape)
 
-These two structs are concrete implementations of the `Tape` trait. Inside of a tensor op or Module::forward call, if the tape inside the function is `NoneTape`, then that is equivalent to the op/forward call being wrapped in a `torch.no_grad()`. Similarly, if inside the tensor op/Module::forward call, the tape is an `OwnedTape`, then that is equivalent to `torch.with_grad()`.
+These two structs are concrete implementations of the `Tape` trait. `NoneTape` just ignores all backward ops & gradients during the forward pass, while `OwnedTape` stores backward ops inside a Gradient Tape. By default when you create a tensor it has a `NoneTape` in it.
 
+To actually insert a tape to start tracking gradients/backward ops you have to call `.trace()` or `.traced()`. These copy the tensor and insert an `OwnedTape` in:
 
-## Tape in Module::forward
+```rust
+let t: Tensor1D<5, NoneTape> = Tensor1D::new([1.0, 2.0, 3.0]);
+let t: Tensor1D<5, OwnedTape> = t.trace(); // start tracking gradients!
+```
+
+Therefore, to track gradients, you **must** call `.trace()` before passing the tensor into the module. Specifically:
+```rust
+let module: Linear<3, 10> = Default::default();
+let x = Tensor1D::new([1.0, 2.0, 3.0]);
+
+// GRADIENTS ARE NOT TRACKED here because `x` has a `NoneTape`!
+// we can't actually call .backward() since there won't be an `OwnedTape`
+let y = module.forward(x.clone());
+
+// now gradients are being tracked because `x` has a `OwnedTape`!
+let y = module.forward(x.trace());
+```
+
+When calling `Module::forward`, the module implementation determines what to do when there is or isn't a tape. However all the modules keep at the time of writing this keep whatever tape is in the input in the output.
+
+## Tape in Module::forward implementations
 
 For most of the modules in nn, the input tensor has a generic `Tape`. This means that forward call is called for both `NoneTape`s and `OwnedTape`s.
 
