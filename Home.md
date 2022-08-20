@@ -5,6 +5,7 @@ Welcome to the dfdx wiki!
 - [[Can a Tensor with NoneTape have gradients recorded? YES]]
 - [[Disabling gradient tracking (torch.no_grad())]]
 - [[Do I call Module::forward() or Module::forward_mut()?]]
+- [[Can gradients be tracked in both Module::forward() and Module::forward_mut()? YES]]
 
 # Other useful articles
 
