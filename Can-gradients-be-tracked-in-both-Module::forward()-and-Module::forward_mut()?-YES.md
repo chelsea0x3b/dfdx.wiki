@@ -1,0 +1,1 @@
+These two methods actually have nothing to do with tracking gradients. They only affect whether the module's can be updated. Both versions support tracking gradients, however some modules may have different behaviors in both.
