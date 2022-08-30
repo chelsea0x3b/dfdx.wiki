@@ -211,3 +211,73 @@ assert torch.allclose(y, Y)
 print(y)
 
 ```
+
+# TransformerDecoderLayer
+
+```python
+import torch
+import numpy as np
+
+
+def set_param(p, t):
+    assert p.shape == t.shape
+    p.data = t
+
+
+def load_mha(mha, attn_npz):
+    q_weight = torch.from_numpy(attn_npz["w_q.weight"])
+    k_weight = torch.from_numpy(attn_npz["w_k.weight"])
+    v_weight = torch.from_numpy(attn_npz["w_v.weight"])
+    weight = torch.cat([q_weight, k_weight, v_weight])
+    set_param(mha.in_proj_weight, weight)
+
+    q_bias = torch.from_numpy(attn_npz["w_q.bias"])
+    k_bias = torch.from_numpy(attn_npz["w_k.bias"])
+    v_bias = torch.from_numpy(attn_npz["w_v.bias"])
+    bias = torch.cat([q_bias, k_bias, v_bias])
+    set_param(mha.in_proj_bias, bias)
+
+    o_weight = torch.from_numpy(attn_npz["w_o.weight"])
+    o_bias = torch.from_numpy(attn_npz["w_o.bias"])
+    assert o_weight.shape == mha.out_proj.weight.shape
+    assert o_bias.shape == mha.out_proj.bias.shape
+
+    set_param(mha.out_proj.weight, o_weight)
+    set_param(mha.out_proj.bias, o_bias)
+
+
+torch.set_printoptions(precision=8, sci_mode=False)
+
+EMBED_DIM = 12
+NUM_HEADS = 6
+FF_DIM = 2
+
+decoder = torch.nn.TransformerDecoderLayer(
+    EMBED_DIM, NUM_HEADS, dim_feedforward=FF_DIM, batch_first=True, dropout=0.0
+)
+
+self_attn = np.load("self_attn.npz")
+mha_attn = np.load("mha_attn.npz")
+ff = np.load("ff.npz")
+TGT = torch.from_numpy(np.load("tgt.npy"))
+MEM = torch.from_numpy(np.load("mem.npy"))
+Y = torch.from_numpy(np.load("y.npy"))
+
+
+load_mha(decoder.self_attn, self_attn)
+load_mha(decoder.multihead_attn, mha_attn)
+
+print(list(ff.keys()))
+
+set_param(decoder.linear1.weight, torch.from_numpy(ff["0.weight"]))
+set_param(decoder.linear1.bias, torch.from_numpy(ff["0.bias"]))
+set_param(decoder.linear2.weight, torch.from_numpy(ff["2.weight"]))
+set_param(decoder.linear2.bias, torch.from_numpy(ff["2.bias"]))
+
+y = decoder(TGT, MEM)
+assert y.shape == Y.shape
+assert torch.allclose(y, Y, atol=1e-6), (y[0][0], Y[0][0])
+
+print(y)
+
+```
