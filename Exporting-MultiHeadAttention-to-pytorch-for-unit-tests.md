@@ -3,6 +3,7 @@ This assumes you've MHA params as well as q, k, v like so:
 mha.w_q.save("w_q.npz");
 mha.w_k.save("w_k.npz");
 mha.w_v.save("w_v.npz");
+mha.w_o.save("w_o.npz");
 numpy::save("q.npy", q.data());
 numpy::save("k.npy", k.data());
 numpy::save("v.npy", v.data());
