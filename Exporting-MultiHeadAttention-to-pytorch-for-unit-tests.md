@@ -1,3 +1,5 @@
+This assumes you've MHA params as well as q, k, v.
+
 ```python
 import torch
 import numpy as np
