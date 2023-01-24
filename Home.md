@@ -10,3 +10,4 @@ Welcome to the dfdx wiki!
 # Other useful articles
 
 - [[Tapes and tracking gradients]]
+- [[Adding a new element wise (unary) tensor operation]]
