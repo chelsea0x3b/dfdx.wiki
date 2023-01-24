@@ -1,6 +1,6 @@
 https://github.com/coreylowman/dfdx/pull/397 by [@Narsil](https://github.com/Narsil) is a good example of all the pieces you'll need.
 
-# tensor_ops function/methods
+# src/tensor_ops modifications
 
 The first step is to create a new module under `src/tensor_ops`, in the PR above the `gelu` module was added:
 
@@ -79,6 +79,6 @@ Are the actual function names in your `.cu` file that dfdx needs to load from th
 
 See the PR for more clear example, but the functions defined there need to have the exact parameters the ones in the linked PR do.
 
-# nn struct 
+# `src/nn` modifications
 
-The add for the `nn` layer is very easy, you can just copy paste the macro invocation as shown in the PR, and everything will be set up for you.
+The add for the `nn` layer is very easy, you can just copy paste the macro invocation under `src/nn/activations.rs` as shown in the PR, and everything will be set up for you.
